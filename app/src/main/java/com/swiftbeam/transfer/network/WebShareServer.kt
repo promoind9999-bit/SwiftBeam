@@ -187,19 +187,14 @@ class WebShareServer(
                 sendPlain(output, "404 Not Found", "Cannot open file")
                 return
             }
+            val safeFileName = record.fileName.replace("\"", "_")
             val encodedName = URLEncoder.encode(record.fileName, "UTF-8").replace("+", "%20")
             val header = buildString {
-                append("HTTP/1.1 200 OK
-")
-                append("Content-Type: application/octet-stream
-")
-                append("Content-Disposition: attachment; filename="${record.fileName}"; filename*=UTF-8''$encodedName
-")
-                if (record.fileSize > 0L) append("Content-Length: ${record.fileSize}
-")
-                append("Connection: close
-
-")
+                append("HTTP/1.1 200 OK\r\n")
+                append("Content-Type: application/octet-stream\r\n")
+                append("Content-Disposition: attachment; filename=\"$safeFileName\"; filename*=UTF-8''$encodedName\r\n")
+                if (record.fileSize > 0L) append("Content-Length: ${record.fileSize}\r\n")
+                append("Connection: close\r\n\r\n")
             }
             output.write(header.toByteArray(Charsets.US_ASCII))
             stream.use { input ->
@@ -272,28 +267,27 @@ async function sendText(){
     }
 
     private fun escapeHtml(s: String): String =
-        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace(""", "&quot;")
+        s.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
 
     private fun sendHtml(output: OutputStream, html: String) {
         val bytes = html.toByteArray(Charsets.UTF_8)
-        val header = "HTTP/1.1 200 OK
-Content-Type: text/html; charset=utf-8
-Content-Length: ${bytes.size}
-Connection: close
-
-"
+        val header = "HTTP/1.1 200 OK\r\n" +
+            "Content-Type: text/html; charset=utf-8\r\n" +
+            "Content-Length: ${bytes.size}\r\n" +
+            "Connection: close\r\n\r\n"
         output.write(header.toByteArray(Charsets.US_ASCII))
         output.write(bytes)
     }
 
     private fun sendPlain(output: OutputStream, status: String, body: String) {
         val bytes = body.toByteArray(Charsets.UTF_8)
-        val header = "HTTP/1.1 $status
-Content-Type: text/plain; charset=utf-8
-Content-Length: ${bytes.size}
-Connection: close
-
-"
+        val header = "HTTP/1.1 $status\r\n" +
+            "Content-Type: text/plain; charset=utf-8\r\n" +
+            "Content-Length: ${bytes.size}\r\n" +
+            "Connection: close\r\n\r\n"
         output.write(header.toByteArray(Charsets.US_ASCII))
         output.write(bytes)
     }
@@ -302,9 +296,8 @@ Connection: close
         val baos = ByteArrayOutputStream()
         var b = input.read()
         if (b == -1) return null
-        while (b != -1 && b != '
-'.code) {
-            if (b != ''.code) baos.write(b)
+        while (b != -1 && b != '\n'.code) {
+            if (b != '\r'.code) baos.write(b)
             b = input.read()
         }
         return baos.toString("US-ASCII")
