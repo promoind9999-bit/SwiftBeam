@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SwiftBeam</string>
+    <string name="select_files_title">Select Files &amp; Folders</string>
+    <string name="send_files">Send Files</string>
+    <string name="send_subtitle">Multi-file • Turbo • Auto-Resume</string>
+    <string name="receive_ready">Receive Ready</string>
+    <string name="devices_nearby">Devices on Same Wi-Fi</string>
+    <string name="no_devices_found">Open SwiftBeam on your TV or Phone on the same Wi-Fi</string>
+    <string name="transfer_history">Recent Transfers</string>
+    <string name="no_history">No transfers yet. Select files or folders to start beaming.</string>
+    <string name="cancel_transfer">Cancel</string>
+    <string name="select_target_device">Select Destination Device</string>
+    <string name="auto_accept_on">Auto-Accept: ON</string>
+    <string name="auto_accept_off">Auto-Accept: OFF</string>
+</resources>
